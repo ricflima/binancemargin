@@ -48,6 +48,6 @@ object Constants {
     const val TREND_THRESHOLD = 0.01f // Minimum change to consider as trend
 
     // Default API Keys (for testing - should be moved to secure storage in production)
-    const val DEFAULT_API_KEY = "CjBAAdkYeCQ6s8FSvekvmxyQz8NTWBKy8a3oOWajhCfkgK6ExoP7NwntUgLSpzWZ"
-    const val DEFAULT_SECRET_KEY = "De0OXB5VftBefHkAvVyaeT7tbsRM0q9YLQk8MvQoGhs45uyGAZ9sDcJQ2XejreRo"
+    const val DEFAULT_API_KEY = "YOUR_API_KEY_HERE"
+    const val DEFAULT_SECRET_KEY = "YOUR_SECRET_KEY_HERE"
 }
