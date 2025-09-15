@@ -1,0 +1,43 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew:*)",
+      "Bash(adb kill-server:*)",
+      "Bash(adb:*)",
+      "Bash(where android)",
+      "Bash(where avdmanager)",
+      "Bash(echo $ANDROID_HOME)",
+      "Bash(set ANDROID_HOME=C:UsersRicardoAppDataLocalAndroidSdk)",
+      "Bash(set PATH=%PATH%)",
+      "Bash(%ANDROID_HOME%tools)",
+      "Bash(%ANDROID_HOME%platform-tools)",
+      "Bash(%ANDROID_HOME%cmdline-toolslatestbin)",
+      "Bash(avdmanager list:*)",
+      "Bash(\"C:\\Users\\Ricardo\\AppData\\Local\\Android\\Sdk\\cmdline-tools\\latest\\bin\\avdmanager.bat\" list avd)",
+      "Bash(\"C:\\Users\\Ricardo\\AppData\\Local\\Android\\Sdk\\cmdline-tools\\latest\\bin\\sdkmanager.bat\" --list)",
+      "Bash(findstr:*)",
+      "Bash(\"C:\\Users\\Ricardo\\AppData\\Local\\Android\\Sdk\\cmdline-tools\\latest\\bin\\sdkmanager.bat\" \"system-images;android-33;android-wear;x86_64\")",
+      "Bash(\"C:\\Users\\Ricardo\\AppData\\Local\\Android\\Sdk\\cmdline-tools\\latest\\bin\\avdmanager.bat\" create avd -n \"WearOS_Galaxy_Watch7\" -k \"system-images;android-33;android-wear;x86_64\" -d \"wearos_large_round\")",
+      "Bash(\"C:\\Users\\Ricardo\\AppData\\Local\\Android\\Sdk\\emulator\\emulator.exe\" -avd WearOS_Galaxy_Watch7 -no-audio)",
+      "Bash(timeout 30 adb wait-for-device:*)",
+      "Bash(bash:*)",
+      "Bash(\"C:\\Users\\Ricardo\\AppData\\Local\\Android\\Sdk\\build-tools\\35.0.0\\aapt2.exe\" dump app/build/outputs/apk/debug/app-debug.apk)",
+      "Bash(\"C:\\Users\\Ricardo\\AppData\\Local\\Android\\Sdk\\build-tools\\35.0.0\\aapt2.exe\" dump badging app/build/outputs/apk/debug/app-debug.apk)",
+      "Bash(\"C:\\Users\\Ricardo\\AppData\\Local\\Android\\Sdk\\cmdline-tools\\latest\\bin\\avdmanager.bat\" list device)",
+      "Bash(\"C:\\Users\\Ricardo\\AppData\\Local\\Android\\Sdk\\cmdline-tools\\latest\\bin\\sdkmanager.bat\" \"system-images;android-34;android-wear;x86_64\")",
+      "Bash(\"C:\\Users\\Ricardo\\AppData\\Local\\Android\\Sdk\\cmdline-tools\\latest\\bin\\avdmanager.bat\" create avd -n \"WearOS5_Samsung_Compatible\" -k \"system-images;android-34;android-wear;x86_64\" -d \"wearos_large_round\")",
+      "Bash(taskkill:*)",
+      "Bash(cmd /c:*)",
+      "Bash(\"C:\\Users\\Ricardo\\AppData\\Local\\Android\\Sdk\\emulator\\emulator.exe\" -avd WearOS5_Samsung_Compatible -no-audio)",
+      "Bash(timeout 60 adb:*)",
+      "WebSearch",
+      "WebFetch(domain:www.apkmirror.com)",
+      "Bash(dir)",
+      "Bash(./test_complication_types.sh:*)",
+      "WebFetch(domain:www.citypng.com)",
+      "Bash(powershell:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Binance Margin</string>
+
+    <!-- ESTA É A LINHA IMPORTANTE PARA A COMPLICATION -->
+    <string name="complication_label">Binance Margin</string>
+
+    <!-- Textos de status que vamos usar -->
+    <string name="status_safe">Seguro</string>
+    <string name="status_moderate">Moderado</string>
+    <string name="status_high">Alto</string>
+    <string name="status_very_high">Muito Alto</string>
+    <string name="status_liquidation">LIQUIDAÇÃO!</string>
+</resources>

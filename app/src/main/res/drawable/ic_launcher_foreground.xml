@@ -1,0 +1,47 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Bitcoin Circle Background -->
+    <path
+        android:fillColor="#F7931A"
+        android:pathData="M54,18C32.013,18 14,36.013 14,58C14,79.987 32.013,98 54,98C75.987,98 94,79.987 94,58C94,36.013 75.987,18 54,18Z"/>
+
+    <!-- Bitcoin B Symbol -->
+    <!-- Vertical lines -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M42,35L42,81M48,35L48,81M60,35L60,81M66,35L66,81"/>
+
+    <!-- Main B structure -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,43L58,43C61.314,43 64,45.686 64,49C64,52.314 61.314,55 58,55L48,55L48,43Z"/>
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,55L60,55C63.314,55 66,57.686 66,61C66,64.314 63.314,67 60,67L48,67L48,55Z"/>
+
+    <!-- Left vertical bar of B -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,41L44,69L50,69L50,41Z"/>
+
+    <!-- Top and bottom horizontal lines -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,41L64,41L64,45L44,45Z"/>
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,65L66,65L66,69L44,69Z"/>
+
+    <!-- Middle horizontal line -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,53L64,53L64,57L44,57Z"/>
+
+</vector>
