@@ -70,16 +70,26 @@ class BinanceRepository(context: Context) {
     private val service: BinanceApiService = retrofit.create(BinanceApiService::class.java)
 
     suspend fun fetchMarginData(): ApiResult<MarginData> {
-        // Try to get fresh data first
-        val freshDataResult = fetchFreshData()
+        // Check if cached data is still valid (within 2 minutes)
+        val dataAge = prefsManager.getDataAgeMinutes()
+        val isCacheValid = prefsManager.hasCachedData() && dataAge < Constants.CACHE_VALIDITY_MINUTES
 
-        if (freshDataResult.isSuccess) {
-            return freshDataResult
+        // Always try fresh data if cache is expired OR if no cache exists
+        if (!isCacheValid) {
+            Log.d(tag, "Cache expired or missing (age: ${dataAge}min), fetching fresh data")
+            val freshDataResult = fetchFreshData()
+
+            if (freshDataResult.isSuccess) {
+                return freshDataResult
+            }
+
+            Log.w(tag, "Fresh data failed: ${freshDataResult.error}")
+        } else {
+            Log.d(tag, "Using valid cached data (age: ${dataAge}min)")
         }
 
-        // If fresh data failed, try cached data
+        // Use cached data as fallback (even if expired) or primary if valid
         if (prefsManager.hasCachedData()) {
-            Log.i(tag, "Using cached data due to API failure: ${freshDataResult.error}")
             val cachedValue = prefsManager.getLastMarginValue()
             val timestamp = prefsManager.getLastUpdateTimestamp()
             val ageMinutes = prefsManager.getDataAgeMinutes()
@@ -94,8 +104,8 @@ class BinanceRepository(context: Context) {
             )
         }
 
-        // No fresh data and no cache
-        return ApiResult(error = freshDataResult.error ?: "Erro API")
+        // No fresh data and no cache at all
+        return ApiResult(error = "Erro API - sem dados")
     }
 
     private suspend fun fetchFreshData(): ApiResult<MarginData> {

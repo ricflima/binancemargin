@@ -2,10 +2,10 @@
     <string name="app_name">Binance Margin</string>
     <string name="hello_world">Olá %1$s!</string>
 
-    <!-- LABELS ÚNICOS PARA CADA SERVIÇO DE COMPLICATION -->
+    <!-- LABELS OTIMIZADOS PARA ULTRA INFO BOARD -->
     <string name="complication_label">Binance Margin</string>
-    <string name="complication_label_enhanced">Binance Margin (Gráficos)</string>
-    <string name="complication_label_basic">Binance Margin (Básico)</string>
+    <string name="complication_label_enhanced">Binance Margin (Ultra Board)</string>
+    <string name="complication_label_basic">Binance Margin (Compacto)</string>
 
     <!-- Textos de status que vamos usar -->
     <string name="status_safe">Seguro</string>

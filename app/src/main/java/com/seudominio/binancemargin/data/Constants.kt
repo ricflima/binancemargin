@@ -18,10 +18,13 @@ object Constants {
         const val LIQUIDATION_LEVEL = 1.0f
     }
 
-    // Complication Configuration
-    const val UPDATE_INTERVAL_SECONDS = 60
-    const val CACHE_VALIDITY_MINUTES = 5
-    const val HIGH_PRECISION_THRESHOLD = 1.3f // Show more decimal places when risk is high
+    // Complication Configuration - Sincronizado com MarginDataManager
+    const val UPDATE_INTERVAL_SECONDS = 60   // 1 minuto para sincronização total
+    const val CACHE_VALIDITY_MINUTES = 1     // Compatibilidade com MarginDataManager (90s)
+    // Thresholds para precisão decimal
+    const val SAFE_PRECISION_THRESHOLD = 1.5f     // >= 1.5: 2 casas
+    const val MODERATE_PRECISION_THRESHOLD = 1.3f // >= 1.3: 3 casas
+    // < 1.3: 4 casas (alta precisão)
 
     // SharedPreferences Keys
     object PrefsKeys {
@@ -36,9 +39,10 @@ object Constants {
         const val SECRET_KEY = "secret_key"
     }
 
-    // Display Configuration
-    const val NORMAL_DECIMAL_PLACES = 2
-    const val HIGH_PRECISION_DECIMAL_PLACES = 4
+    // Display Configuration - Precisão baseada no risco
+    const val SAFE_DECIMAL_PLACES = 2        // >= 1.5: 2 casas
+    const val MODERATE_DECIMAL_PLACES = 3    // >= 1.3: 3 casas
+    const val HIGH_PRECISION_DECIMAL_PLACES = 4  // < 1.3: 4 casas
     const val MAX_DATA_AGE_MINUTES = 15
 
     // Trend indicators
@@ -48,6 +52,6 @@ object Constants {
     const val TREND_THRESHOLD = 0.01f // Minimum change to consider as trend
 
     // Default API Keys (for testing - should be moved to secure storage in production)
-    const val DEFAULT_API_KEY = "YOUR_API_KEY_HERE"
-    const val DEFAULT_SECRET_KEY = "YOUR_SECRET_KEY_HERE"
+    const val DEFAULT_API_KEY = "YOUR_BINANCE_API_KEY_HERE"
+    const val DEFAULT_SECRET_KEY = "YOUR_BINANCE_SECRET_KEY_HERE"
 }

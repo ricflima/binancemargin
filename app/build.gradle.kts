@@ -1,17 +1,16 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.kotlin.compose)
 }
 
 android {
     namespace = "com.seudominio.binancemargin"
-    compileSdk = 36
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.seudominio.binancemargin"
         minSdk = 30
-        targetSdk = 36
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
     }
@@ -35,9 +34,10 @@ android {
     buildFeatures {
         compose = true
     }
-    // A tag useLibrary("wear-sdk") é obsoleta e pode ser removida, mas não causa problemas.
-    // Deixei-a aqui para corresponder ao seu arquivo original.
-    useLibrary("wear-sdk")
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.5.15"
+    }
+    // useLibrary("wear-sdk") removido - obsoleto e causava problemas
 }
 
 dependencies {
@@ -75,13 +75,8 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
 
-    // 8. Dependências de Tiles e Horologist (removidas por não serem usadas)
-    //    Para manter o projeto limpo, removi as dependências de Tiles e Horologist,
-    //    já que nosso foco é apenas a Complication. Isso reduz o tamanho do app.
-    //    implementation(libs.tiles)
-    //    implementation(libs.tiles.material)
-    //    implementation(libs.tiles.tooling.preview)
-    //    implementation(libs.horologist.compose.tools)
-    //    implementation(libs.horologist.tiles)
-    //    debugImplementation(libs.tiles.tooling)
+    // 8. Dependências de Tiles Premium (bloco deslizável avançado)
+    implementation(libs.tiles)
+    implementation(libs.tiles.material)
+    implementation("com.google.guava:guava:31.1-android")
 }

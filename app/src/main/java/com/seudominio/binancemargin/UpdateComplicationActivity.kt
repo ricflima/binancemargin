@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
+import com.seudominio.binancemargin.data.PreferencesManager
 import com.seudominio.binancemargin.services.EnhancedMarginComplicationService
 import com.seudominio.binancemargin.services.MarginLevelComplicationService
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +42,11 @@ class UpdateComplicationActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         Log.d(TAG, "UpdateComplicationActivity triggered - forcing complication update")
+
+        // Forçar invalidação do cache para garantir dados frescos
+        val prefsManager = PreferencesManager(this)
+        prefsManager.forceDataRefresh()
+        Log.d(TAG, "Cache invalidated - forcing fresh API call")
 
         // Forçar atualização imediata dos complications
         CoroutineScope(Dispatchers.Main).launch {

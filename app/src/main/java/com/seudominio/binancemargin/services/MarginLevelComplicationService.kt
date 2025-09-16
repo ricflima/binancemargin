@@ -2,7 +2,6 @@ package com.seudominio.binancemargin.services
 
 import android.content.Context
 import android.graphics.Color
-import android.graphics.drawable.Icon
 import android.util.Log
 import androidx.wear.watchface.complications.data.*
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
@@ -15,14 +14,18 @@ import kotlinx.coroutines.withContext
 class MarginLevelComplicationService : SuspendingComplicationDataSourceService() {
 
     private val tag = "MarginComplicationService"
-    private lateinit var repository: BinanceRepository
+    private lateinit var dataManager: com.seudominio.binancemargin.data.MarginDataManager
     private lateinit var prefsManager: PreferencesManager
 
     override fun onCreate() {
         super.onCreate()
-        repository = BinanceRepositoryCompat.getInstance(this)
+        dataManager = com.seudominio.binancemargin.data.MarginDataManager.getInstance(this)
         prefsManager = PreferencesManager(this)
-        Log.d(tag, "MarginLevelComplicationService created")
+
+        // Registrar para updates automáticos
+        dataManager.registerComplication("MarginLevelComplication", MarginLevelComplicationService::class.java)
+
+        Log.d(tag, "MarginLevelComplicationService created with centralized data manager")
     }
 
     // Classe auxiliar para guardar o status completo
@@ -51,25 +54,40 @@ class MarginLevelComplicationService : SuspendingComplicationDataSourceService()
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
         return withContext(Dispatchers.IO) {
             try {
-                Log.d(tag, "Complication request for type: ${request.complicationType}")
+                Log.d(tag, "=== COMPLICATION REQUEST START ===")
+                Log.d(tag, "Request type: ${request.complicationType}")
+                Log.d(tag, "Cache age: ${prefsManager.getDataAgeMinutes()}min")
+                Log.d(tag, "Cache expired: ${prefsManager.isCacheExpired()}")
+                Log.d(tag, "Has cached data: ${prefsManager.hasCachedData()}")
 
-                val result = repository.fetchMarginData()
-                val trend = prefsManager.getTrend()
+                // Usar dados do gerenciador centralizado
+                val currentData = dataManager.getCurrentData()
 
                 when {
-                    result.isSuccess -> {
-                        val data = result.data!!
-                        Log.d(tag, "Successfully got margin data: ${data.value} (cached: ${data.isFromCache})")
-                        createComplicationData(data, request.complicationType, this@MarginLevelComplicationService, trend)
+                    currentData != null && currentData.marginData.value > 0f -> {
+                        Log.d(tag, "✅ SUCCESS: margin=${currentData.marginData.value}, trend=${currentData.trend}")
+                        createComplicationData(
+                            currentData.marginData,
+                            request.complicationType,
+                            this@MarginLevelComplicationService,
+                            currentData.trend
+                        )
+                    }
+                    currentData?.error != null -> {
+                        Log.w(tag, "❌ FAILED: ${currentData.error}")
+                        createErrorComplicationData(request.complicationType, this@MarginLevelComplicationService, currentData.error)
                     }
                     else -> {
-                        Log.w(tag, "Failed to get margin data: ${result.error}")
-                        createErrorComplicationData(request.complicationType, this@MarginLevelComplicationService, result.error)
+                        Log.w(tag, "⏳ No data available, triggering refresh...")
+                        dataManager.refreshData()
+                        createErrorComplicationData(request.complicationType, this@MarginLevelComplicationService, "Carregando...")
                     }
                 }
             } catch (e: Exception) {
-                Log.e(tag, "Exception in onComplicationRequest", e)
+                Log.e(tag, "💥 EXCEPTION in onComplicationRequest", e)
                 createErrorComplicationData(request.complicationType, this@MarginLevelComplicationService, "Erro interno")
+            } finally {
+                Log.d(tag, "=== COMPLICATION REQUEST END ===")
             }
         }
     }

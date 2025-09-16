@@ -29,32 +29,19 @@
         <service
             android:name=".services.EnhancedMarginComplicationService"
             android:exported="true"
-            android:label="@string/complication_label_enhanced"
+            android:label="Binance Margin (Enhanced)"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
-                <action android:name="androidx.wear.watchface.complications.datasource.ComplicationDataSourceService" />
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
             </intent-filter>
 
-            <!-- Tipos suportados focando em LONG_TEXT para slot retangular do Ultra Info Board -->
+            <!-- SAMSUNG HEALTH EXACT PATTERN -->
             <meta-data
                 android:name="android.support.wearable.complications.SUPPORTED_TYPES"
-                android:value="LONG_TEXT,MONOCHROMATIC_IMAGE,SMALL_IMAGE,PHOTO_IMAGE,SHORT_TEXT,RANGED_VALUE,GOAL_PROGRESS" />
-
-            <!-- Intervalo de atualização otimizado -->
+                android:value="LONG_TEXT,SHORT_TEXT,RANGED_VALUE" />
             <meta-data
                 android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
                 android:value="60" />
-
-            <!-- Configuração para compatibilidade máxima com todos os slots -->
-            <meta-data
-                android:name="android.support.wearable.complications.SAFE_WATCH_FACE_ONLY"
-                android:value="false" />
-
-            <!-- Configuração adicional para WearOS moderno -->
-            <meta-data
-                android:name="androidx.wear.watchface.complications.datasource.SUPPORTED_TYPES"
-                android:value="LONG_TEXT,MONOCHROMATIC_IMAGE,SMALL_IMAGE,PHOTO_IMAGE,SHORT_TEXT,RANGED_VALUE,GOAL_PROGRESS" />
         </service>
 
         <!--
@@ -64,32 +51,35 @@
         <service
             android:name=".services.MarginLevelComplicationService"
             android:exported="true"
-            android:label="@string/complication_label_basic"
+            android:label="Binance Margin"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
-                <action android:name="androidx.wear.watchface.complications.datasource.ComplicationDataSourceService" />
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
             </intent-filter>
 
-            <!-- Tipos básicos sem imagens para economia de recursos -->
+            <!-- SAMSUNG HEALTH PATTERN: All Complication Support -->
             <meta-data
                 android:name="android.support.wearable.complications.SUPPORTED_TYPES"
-                android:value="SHORT_TEXT,RANGED_VALUE,LONG_TEXT,GOAL_PROGRESS" />
-
-            <!-- Intervalo de atualização padrão -->
+                android:value="LONG_TEXT,SHORT_TEXT,RANGED_VALUE" />
             <meta-data
                 android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
                 android:value="60" />
+        </service>
 
-            <!-- Configuração para compatibilidade -->
-            <meta-data
-                android:name="android.support.wearable.complications.SAFE_WATCH_FACE_ONLY"
-                android:value="false" />
+        <!-- 4. Tile Simples - Compatível com WearOS/Galaxy Watch -->
+        <service
+            android:name=".tiles.BinanceMarginSimpleTile"
+            android:exported="true"
+            android:label="Binance Margin"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
 
-            <!-- Configuração adicional para WearOS moderno -->
+            <!-- Metadados para preview e configuração -->
             <meta-data
-                android:name="androidx.wear.watchface.complications.datasource.SUPPORTED_TYPES"
-                android:value="SHORT_TEXT,RANGED_VALUE,LONG_TEXT,GOAL_PROGRESS" />
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/ic_launcher_foreground" />
         </service>
 
         <!-- 5. Activity para atualização manual dos complications -->
@@ -104,6 +94,7 @@
         <meta-data
             android:name="com.google.android.wearable.standalone"
             android:value="true" />
+
 
         <!--
             A Activity principal. Não é necessária para a complication funcionar,

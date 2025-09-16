@@ -123,16 +123,23 @@ class PreferencesManager(context: Context) {
         return Pair(direction, strength)
     }
 
+    fun getDecimalPlaces(value: Float): Int {
+        return when {
+            value >= Constants.SAFE_PRECISION_THRESHOLD -> Constants.SAFE_DECIMAL_PLACES        // >= 1.5: 2 casas
+            value >= Constants.MODERATE_PRECISION_THRESHOLD -> Constants.MODERATE_DECIMAL_PLACES // >= 1.3: 3 casas
+            value > 0f -> Constants.HIGH_PRECISION_DECIMAL_PLACES                               // < 1.3: 4 casas
+            else -> Constants.SAFE_DECIMAL_PLACES // Erro ou valor inválido
+        }
+    }
+
+    @Deprecated("Use getDecimalPlaces() instead")
     fun shouldUseHighPrecision(value: Float): Boolean {
-        return value <= Constants.HIGH_PRECISION_THRESHOLD && value > 0f
+        return value < Constants.MODERATE_PRECISION_THRESHOLD && value > 0f
     }
 
     fun formatValue(value: Float): String {
-        return if (shouldUseHighPrecision(value)) {
-            String.format("%.${Constants.HIGH_PRECISION_DECIMAL_PLACES}f", value)
-        } else {
-            String.format("%.${Constants.NORMAL_DECIMAL_PLACES}f", value)
-        }
+        val decimalPlaces = getDecimalPlaces(value)
+        return String.format("%.${decimalPlaces}f", value)
     }
 
     fun formatValueWithTrend(value: Float): String {
@@ -179,6 +186,18 @@ class PreferencesManager(context: Context) {
             .remove(PrefsKeys.LAST_MARGIN_VALUE)
             .remove(PrefsKeys.LAST_UPDATE_TIMESTAMP)
             .remove(PrefsKeys.PREVIOUS_MARGIN_VALUE)
+            .apply()
+    }
+
+    // Force cache invalidation for debugging/forced updates
+    fun isCacheExpired(): Boolean {
+        return getDataAgeMinutes() >= Constants.CACHE_VALIDITY_MINUTES
+    }
+
+    fun forceDataRefresh() {
+        // Mark timestamp as very old to force refresh
+        prefs.edit()
+            .putLong(PrefsKeys.LAST_UPDATE_TIMESTAMP, System.currentTimeMillis() - (Constants.CACHE_VALIDITY_MINUTES * 60 * 1000L) - 1000L)
             .apply()
     }
 }

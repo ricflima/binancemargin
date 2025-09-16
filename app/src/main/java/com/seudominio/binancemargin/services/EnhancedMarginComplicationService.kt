@@ -3,7 +3,6 @@ package com.seudominio.binancemargin.services
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.graphics.drawable.Icon
 import android.util.Log
 import androidx.wear.watchface.complications.data.*
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
@@ -22,7 +21,7 @@ import kotlinx.coroutines.withContext
 class EnhancedMarginComplicationService : SuspendingComplicationDataSourceService() {
 
     private val tag = "EnhancedMarginService"
-    private lateinit var repository: BinanceRepository
+    private lateinit var dataManager: com.seudominio.binancemargin.data.MarginDataManager
     private lateinit var prefsManager: PreferencesManager
     private lateinit var historyManager: MarginHistoryManager
     private lateinit var graphRenderer: MarginGraphRenderer
@@ -30,13 +29,16 @@ class EnhancedMarginComplicationService : SuspendingComplicationDataSourceServic
 
     override fun onCreate() {
         super.onCreate()
-        repository = BinanceRepositoryCompat.getInstance(this)
+        dataManager = com.seudominio.binancemargin.data.MarginDataManager.getInstance(this)
         prefsManager = PreferencesManager(this)
         historyManager = MarginHistoryManager(this)
         graphRenderer = MarginGraphRenderer(this)
         imageCache = ComplicationImageCache(this)
 
-        Log.d(tag, "Enhanced MarginLevelComplicationService created with graphics support")
+        // Registrar para updates automáticos
+        dataManager.registerComplication("EnhancedMarginComplication", EnhancedMarginComplicationService::class.java)
+
+        Log.d(tag, "Enhanced MarginLevelComplicationService created with centralized data manager")
     }
 
     // Enums e data classes
@@ -88,12 +90,12 @@ class EnhancedMarginComplicationService : SuspendingComplicationDataSourceServic
             try {
                 Log.d(tag, "Advanced complication request for type: ${request.complicationType}")
 
-                // Buscar dados atuais
-                val result = repository.fetchMarginData()
+                // Usar dados do gerenciador centralizado
+                val currentData = dataManager.getCurrentData()
 
                 when {
-                    result.isSuccess -> {
-                        val marginData = result.data!!
+                    currentData != null && currentData.marginData.value > 0f -> {
+                        val marginData = currentData.marginData
 
                         // Adicionar ao histórico se for dado novo
                         if (!marginData.isFromCache) {
@@ -122,9 +124,14 @@ class EnhancedMarginComplicationService : SuspendingComplicationDataSourceServic
                         Log.d(tag, "Successfully prepared complication context with ${historyData.size} history points")
                         createAdvancedComplicationData(request.complicationType, context)
                     }
+                    currentData?.error != null -> {
+                        Log.w(tag, "Failed to get margin data: ${currentData.error}")
+                        createErrorComplicationData(request.complicationType, currentData.error)
+                    }
                     else -> {
-                        Log.w(tag, "Failed to get margin data: ${result.error}")
-                        createErrorComplicationData(request.complicationType, result.error)
+                        Log.w(tag, "No data available, triggering refresh...")
+                        dataManager.refreshData()
+                        createErrorComplicationData(request.complicationType, "Carregando...")
                     }
                 }
 
@@ -150,32 +157,24 @@ class EnhancedMarginComplicationService : SuspendingComplicationDataSourceServic
         }
 
         return@withContext when (complicationType) {
-            // LONG_TEXT: TIPO CORRETO para slot retangular central do Ultra Info Board
+            // ICON: Obrigatório para compatibilidade Samsung Health pattern
+
+            // LONG_TEXT: TIPO PRINCIPAL para slot retangular central do Ultra Info Board
             ComplicationType.LONG_TEXT -> createEnhancedLongTextComplication(context)
-
-            // MONOCHROMATIC_IMAGE: Para slot retangular grande alternativo
-            ComplicationType.MONOCHROMATIC_IMAGE -> createGraphicalComplication(context, complicationType)
-
-            // SMALL_IMAGE: Para slots de imagem menores
-            ComplicationType.SMALL_IMAGE -> createGraphicalComplication(context, complicationType)
-
-            // PHOTO_IMAGE: Fallback para outros watch faces
-            ComplicationType.PHOTO_IMAGE -> createGraphicalComplication(context, complicationType)
-
-            // RANGED_VALUE: Fallback com barra de progresso
-            ComplicationType.RANGED_VALUE -> createRangedValueComplication(context)
-
-            // LONG_TEXT: Padrão - não usado aqui, já tratado acima
 
             // SHORT_TEXT: Valor simples para slots pequenos
             ComplicationType.SHORT_TEXT -> createShortTextComplication(context)
+
+            // RANGED_VALUE: Barra de progresso com cores
+            ComplicationType.RANGED_VALUE -> createRangedValueComplication(context)
 
             // GOAL_PROGRESS: Progresso para barras curvas
             ComplicationType.GOAL_PROGRESS -> createGoalProgressComplication(context)
 
             else -> {
                 Log.w(tag, "Unsupported complication type: $complicationType")
-                null
+                // Fallback para ICON (Samsung Health pattern)
+                createLongTextComplication(context)
             }
         }
     }
@@ -194,106 +193,19 @@ class EnhancedMarginComplicationService : SuspendingComplicationDataSourceServic
         }
 
         return when (complicationType) {
-            // Para preview, usar versões simples sem gráficos
-            ComplicationType.MONOCHROMATIC_IMAGE -> createLongTextComplication(context)
-            ComplicationType.SMALL_IMAGE -> createLongTextComplication(context)
-            ComplicationType.PHOTO_IMAGE -> createLongTextComplication(context)
-            ComplicationType.RANGED_VALUE -> createRangedValueComplication(context)
+            // Preview para tipos suportados Samsung Health pattern
             ComplicationType.LONG_TEXT -> createLongTextComplication(context)
             ComplicationType.SHORT_TEXT -> createShortTextComplication(context)
+            ComplicationType.RANGED_VALUE -> createRangedValueComplication(context)
             ComplicationType.GOAL_PROGRESS -> createGoalProgressComplication(context)
             else -> {
-                Log.w(tag, "Unsupported complication type: $complicationType")
-                null
+                Log.w(tag, "Unsupported preview complication type: $complicationType")
+                // Fallback para ICON (Samsung Health pattern)
+                createLongTextComplication(context)
             }
         }
     }
 
-    private suspend fun createGraphicalComplication(
-        context: ComplicationRenderContext,
-        complicationType: ComplicationType
-    ): ComplicationData? {
-        return try {
-            val marginValue = context.marginData.value
-            val trend = context.trendAnalysis.direction
-            val dataAge = if (context.marginData.isFromCache) context.marginData.dataAgeMinutes else 0
-
-            // Gerar chave de cache
-            val cacheKey = imageCache.generateCacheKey(
-                type = ComplicationImageCache.CACHE_TYPE_GRAPH,
-                currentValue = marginValue,
-                trend = trend,
-                dataAge = dataAge,
-                historySize = context.historyData.size,
-                themeHash = prefsManager.getSafeThreshold().hashCode()
-            )
-
-            // Tentar obter do cache primeiro
-            var bitmap = if (imageCache.isCacheValid(cacheKey)) {
-                imageCache.getBitmap(cacheKey)
-            } else null
-
-            // Se não tem cache válido, gerar novo gráfico
-            if (bitmap == null || context.isPreview) {
-                Log.d(tag, "Generating new graph bitmap")
-
-                bitmap = graphRenderer.renderMarginGraph(
-                    historyData = context.historyData,
-                    currentValue = marginValue,
-                    trend = trend,
-                    dataAge = dataAge
-                )
-
-                // Cachear o bitmap gerado
-                if (!context.isPreview) {
-                    imageCache.putBitmap(cacheKey, bitmap)
-                }
-            }
-
-            // Criar complication com imagem baseado no tipo
-            val description = PlainComplicationText.Builder(
-                "Gráfico margem: ${prefsManager.formatValue(marginValue)} ${context.trendAnalysis.direction} ${context.status.text}"
-            ).build()
-
-            val result = when (complicationType) {
-                ComplicationType.MONOCHROMATIC_IMAGE -> MonochromaticImageComplicationData.Builder(
-                    monochromaticImage = MonochromaticImage.Builder(
-                        image = Icon.createWithBitmap(bitmap)
-                    ).build(),
-                    contentDescription = description
-                ).build()
-
-                ComplicationType.SMALL_IMAGE -> SmallImageComplicationData.Builder(
-                    smallImage = SmallImage.Builder(
-                        image = Icon.createWithBitmap(bitmap),
-                        type = SmallImageType.PHOTO
-                    ).build(),
-                    contentDescription = description
-                ).build()
-
-                ComplicationType.PHOTO_IMAGE -> PhotoImageComplicationData.Builder(
-                    photoImage = Icon.createWithBitmap(bitmap),
-                    contentDescription = description
-                ).build()
-
-                else -> {
-                    Log.w(tag, "Unsupported graphical type: $complicationType, using PHOTO_IMAGE")
-                    PhotoImageComplicationData.Builder(
-                        photoImage = Icon.createWithBitmap(bitmap),
-                        contentDescription = description
-                    ).build()
-                }
-            }
-
-            Log.d(tag, "Graph complication created successfully for type: $complicationType")
-            result
-
-        } catch (e: Exception) {
-            Log.e(tag, "Error creating graphical complication", e)
-            // Fallback para texto simples
-            createSimpleTextFallback(context)
-        }
-    }
 
     private fun createRangedValueComplication(context: ComplicationRenderContext): ComplicationData {
         val progressValue = calculateProgressValue(context.marginData.value)
@@ -405,89 +317,19 @@ ${riskIcon} $formattedValue $trendSymbol ${context.status.text}
             .build()
     }
 
-    private suspend fun createSimpleTextFallback(context: ComplicationRenderContext): ComplicationData {
-        Log.d(tag, "Creating simple text fallback")
-
-        val formattedValue = prefsManager.formatValue(context.marginData.value)
-        val trend = context.trendAnalysis.direction
-
-        // Tentar criar um bitmap simples como fallback
-        val bitmap = try {
-            graphRenderer.renderSimpleText(
-                currentValue = context.marginData.value,
-                trend = trend,
-                dataAge = if (context.marginData.isFromCache) context.marginData.dataAgeMinutes else 0
-            )
-        } catch (e: Exception) {
-            Log.e(tag, "Error creating simple text bitmap", e)
-            null
-        }
-
-        return if (bitmap != null) {
-            PhotoImageComplicationData.Builder(
-                photoImage = Icon.createWithBitmap(bitmap),
-                contentDescription = PlainComplicationText.Builder(
-                    "Margem: $formattedValue $trend ${context.status.text}"
-                ).build()
-            ).build()
-        } else {
-            // Ultimate fallback - texto puro
-            LongTextComplicationData.Builder(
-                text = PlainComplicationText.Builder("Margem: $formattedValue\n${context.status.text}").build(),
-                contentDescription = PlainComplicationText.Builder("Margem Binance").build()
-            ).build()
-        }
-    }
 
     private fun createErrorComplicationData(complicationType: ComplicationType, error: String?): ComplicationData? {
         val errorText = error?.take(15) ?: "Erro API"
 
         return when (complicationType) {
-            ComplicationType.MONOCHROMATIC_IMAGE -> {
-                // Criar imagem monocromática de erro
-                try {
-                    val errorBitmap = graphRenderer.renderSimpleText(0f, "", 0)
-                    MonochromaticImageComplicationData.Builder(
-                        monochromaticImage = MonochromaticImage.Builder(
-                            image = Icon.createWithBitmap(errorBitmap)
-                        ).build(),
-                        contentDescription = PlainComplicationText.Builder("Erro: $error").build()
-                    ).build()
-                } catch (e: Exception) {
-                    createErrorTextComplication(errorText, error)
-                }
-            }
-            ComplicationType.SMALL_IMAGE -> {
-                // Criar imagem pequena de erro
-                try {
-                    val errorBitmap = graphRenderer.renderSimpleText(0f, "", 0)
-                    SmallImageComplicationData.Builder(
-                        smallImage = SmallImage.Builder(
-                            image = Icon.createWithBitmap(errorBitmap),
-                            type = SmallImageType.PHOTO
-                        ).build(),
-                        contentDescription = PlainComplicationText.Builder("Erro: $error").build()
-                    ).build()
-                } catch (e: Exception) {
-                    createErrorTextComplication(errorText, error)
-                }
-            }
-            ComplicationType.PHOTO_IMAGE -> {
-                // Criar imagem de erro
-                try {
-                    val errorBitmap = graphRenderer.renderSimpleText(0f, "", 0)
-                    PhotoImageComplicationData.Builder(
-                        photoImage = Icon.createWithBitmap(errorBitmap),
-                        contentDescription = PlainComplicationText.Builder("Erro: $error").build()
-                    ).build()
-                } catch (e: Exception) {
-                    createErrorTextComplication(errorText, error)
-                }
-            }
             ComplicationType.SHORT_TEXT -> createErrorTextComplication(errorText, error)
             ComplicationType.LONG_TEXT -> createErrorLongTextComplication(errorText, error)
             ComplicationType.RANGED_VALUE -> createErrorRangedComplication(errorText, error)
-            else -> createErrorTextComplication(errorText, error)
+            ComplicationType.GOAL_PROGRESS -> createErrorRangedComplication(errorText, error)
+            else -> {
+                Log.w(tag, "Unsupported error complication type: $complicationType")
+                createErrorTextComplication(errorText, error)
+            }
         }
     }
 
@@ -571,6 +413,7 @@ ${riskIcon} $formattedValue $trendSymbol ${context.status.text}
         val min = Constants.RiskThresholds.LIQUIDATION_LEVEL
         return ((marginValue - min) / (target - min) * 100f).coerceIn(0f, 100f)
     }
+
 
     override fun onDestroy() {
         super.onDestroy()

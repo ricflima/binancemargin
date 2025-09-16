@@ -292,6 +292,31 @@ class MarginGraphRenderer(private val context: Context) {
         )
     }
 
+    /**
+     * Renderiza um gráfico vazio para quando não há dados (usado em Tiles)
+     */
+    fun renderEmptyGraph(width: Int = GRAPH_WIDTH, height: Int = GRAPH_HEIGHT): Bitmap {
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+
+        // Fundo escuro
+        canvas.drawColor(Color.parseColor("#1E1E1E"))
+
+        // Paint para texto
+        val textPaint = Paint().apply {
+            color = Color.GRAY
+            textAlign = Paint.Align.CENTER
+            textSize = TEXT_SIZE_MEDIUM
+            isAntiAlias = true
+        }
+
+        // Desenhar ícone e texto de loading
+        canvas.drawText("📈", width / 2f, height / 2f - 20, textPaint)
+        canvas.drawText("Carregando...", width / 2f, height / 2f + 20, textPaint)
+
+        return bitmap
+    }
+
     fun renderSimpleText(
         currentValue: Float,
         trend: String,
